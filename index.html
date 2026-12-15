@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>中壢車站 ↔ 三重安芯路｜互動天氣看板</title>
+<style>
+  *{box-sizing:border-box}
+  body{font-family:-apple-system,"Segoe UI","Noto Sans TC",sans-serif;background:#f5f5f5;color:#111;margin:0;padding:16px;display:flex;justify-content:center}
+  .board{width:100%;max-width:1020px;background:#fff;border:2px solid #222;border-radius:14px;padding:16px 18px}
+  .header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1.5px solid #222;padding-bottom:10px;margin-bottom:12px;gap:10px;flex-wrap:wrap}
+  .route-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .route-title{font-size:1.3rem;font-weight:800}
+  .swap-btn{font-size:.78rem;font-weight:800;padding:4px 10px;border-radius:99px;border:1.5px solid #222;background:#f2f2f2;cursor:pointer}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+  .grp{display:inline-flex;border:1.5px solid #222;border-radius:8px;overflow:hidden;align-items:center}
+  .btn{border:0;border-right:1px solid #222;background:#fff;font-size:.78rem;font-weight:700;padding:4px 10px;cursor:pointer;height:28px}
+  .btn:last-child{border-right:0}
+  .btn.active{background:#222;color:#fff}
+  .date-pick{border:0;font-family:inherit;font-size:.76rem;font-weight:700;padding:0 6px;height:28px;background:#fff;color:#111;cursor:pointer;outline:none}
+  .date-pick.active{background:#222;color:#fff;color-scheme:dark}
+  .date-box{text-align:right;white-space:nowrap}
+  .date-main{font-size:1.1rem;font-weight:800}
+  .date-sub{font-size:.76rem;color:#444;margin-top:2px}
+  .mid{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;margin-bottom:12px}
+  @media(max-width:680px){.mid{grid-template-columns:1fr}}
+  .box{border:1.5px solid #222;border-radius:12px;padding:12px 14px;position:relative}
+  .tag{position:absolute;top:10px;right:10px;background:#222;color:#fff;font-size:.72rem;font-weight:700;padding:3px 8px;border-radius:6px}
+  .main-w{display:flex;align-items:center;gap:14px;margin-top:4px}
+  .big-icon{font-size:3rem;line-height:1}
+  .big-temp{font-size:2.4rem;font-weight:800;line-height:1.1;margin:2px 0}
+  .main-btm{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid #ddd}
+  .pill{background:#222;color:#fff;font-size:.8rem;font-weight:700;padding:5px 12px;border-radius:99px}
+  .pill.light{background:#f0f0f0;color:#111;border:1.5px solid #222}
+  .sum-t{font-size:.9rem;font-weight:800;padding-bottom:6px;margin-bottom:8px;border-bottom:1px solid #ccc}
+  .sum-list{margin:6px 0 0;padding-left:16px;font-size:.82rem;line-height:1.55}
+  .h-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px}
+  .cards{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+  .cards.c6{grid-template-columns:repeat(6,1fr)}
+  @media(max-width:860px){.cards,.cards.c6{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:460px){.cards,.cards.c6{grid-template-columns:repeat(2,1fr)}}
+  .card{border:1.5px solid #222;border-radius:10px;overflow:hidden;text-align:center;display:flex;flex-direction:column;justify-content:space-between}
+  .card.rainy{background:#f2f2f2;border-style:dashed;border-width:2px}
+  .c-top{background:#e8e8e8;padding:5px 4px;font-size:.74rem;font-weight:800;border-bottom:1px solid #bbb;line-height:1.25}
+  .card.dark .c-top{background:#222;color:#fff;border-bottom-color:#222}
+  .c-loc{font-size:.74rem;font-weight:800;padding:5px 4px 2px}
+  .c-icon{font-size:1.8rem;margin:3px 0}
+  .c-temp{font-size:1.2rem;font-weight:800;margin:2px 0}
+  .c-rain{padding:5px 8px 8px;font-size:.78rem;font-weight:800}
+  .bar{height:5px;background:#e0e0e0;border-radius:99px;overflow:hidden;margin-top:4px}
+  .bar div{height:100%;background:#222}
+  .footer{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:8px;border-top:1px solid #ddd;font-size:.74rem;color:#444}
+  .ref{background:#fff;border:1.5px solid #222;border-radius:6px;padding:3px 10px;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="board">
+  <div class="header">
+    <div>
+      <div class="route-row">
+        <span class="route-title" id="routeTitle">中壢車站 → 三重安芯路</span>
+        <button class="swap-btn" onclick="swapped=!swapped;render()">⇄ 起終點互換</button>
+      </div>
+      <div class="toolbar">
+        <div class="grp">
+          <button class="btn" data-d="0" onclick="setDay(0)">今天</button>
+          <button class="btn" data-d="1" onclick="setDay(1)">明天</button>
+          <button class="btn" data-d="2" onclick="setDay(2)">後天</button>
+          <input type="date" class="date-pick" id="datePicker" onchange="pickDate(this.value)" title="自選未來 16 天內日期" />
+        </div>
+        <div class="grp">
+          <button class="btn active" data-m="c7" onclick="setMode('c7')">專屬 7 時段</button>
+          <button class="btn" data-m="r6" onclick="setMode('r6')">從現在起 6 時段</button>
+        </div>
+      </div>
+    </div>
+    <div class="date-box">
+      <div class="date-main" id="dateMain"></div>
+      <div class="date-sub" id="upd">連線中...</div>
+    </div>
+  </div>
+  <div class="mid">
+    <div class="box">
+      <span class="tag" id="rTag">預報總覽</span>
+      <div class="main-w">
+        <div class="big-icon" id="mIcon">⛅</div>
+        <div>
+          <div style="font-weight:700;font-size:.95rem" id="mCond">載入中...</div>
+          <div class="big-temp" id="mTemp">--°–--°C</div>
+          <div style="font-size:.8rem;color:#333" id="mFeel">體感 --°–--°C</div>
+        </div>
+      </div>
+      <div class="main-btm">
+        <div><span style="font-size:.75rem;color:#444">最高降雨 </span><strong style="font-size:1.2rem" id="mRain">--%</strong></div>
+        <div class="pill light" id="uPill">等待資料</div>
+      </div>
+    </div>
+    <div class="box">
+      <div class="sum-t">重點摘要與提醒</div>
+      <div style="font-size:.86rem;font-weight:700" id="sHead">正在取得 Open-Meteo 預報...</div>
+      <ul class="sum-list" id="sList"></ul>
+    </div>
+  </div>
+  <div class="h-head">
+    <strong style="font-size:.95rem" id="hTitle">分時段預報</strong>
+    <span style="font-size:.76rem;color:#444" id="hHint"></span>
+  </div>
+  <div class="cards" id="cards"></div>
+  <div class="footer">
+    <span>資料來源：Open-Meteo（支援未來 16 天預報｜中壢車站・三重安芯路）</span>
+    <button class="ref" onclick="load()">立即更新</button>
+  </div>
+</div>
+<script>
+const P={zl:{n:"中壢車站",lat:24.9537,lon:121.2259},sc:{n:"三重安芯路",lat:25.0450,lon:121.4780}};
+const HOURS=[6,7,12,17,18,19,20];
+let swapped=false,dayOff=new Date().getHours()>=21?1:0,mode="c7",cache=null;
+
+function pad(n){return String(n).padStart(2,"0");}
+function isoDate(d){return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;}
+function dayLabel(d){return d===0?"今天":d===1?"明天":d===2?"後天":`${d}天後`;}
+
+function initPicker(){
+  const pk=document.getElementById("datePicker"),now=new Date(),max=new Date(now);
+  max.setDate(now.getDate()+15);
+  pk.min=isoDate(now);pk.max=isoDate(max);
+}
+function meta(c){
+  if(c===0)return{t:"晴朗",i:"☀️"};if(c===1||c===2)return{t:"多雲時晴",i:"⛅"};
+  if(c===3)return{t:"陰天",i:"☁️"};if(c===45||c===48)return{t:"有霧",i:"🌫️"};
+  if([51,53,55,61,63,65,80,81,82].indexOf(c)>-1)return{t:"短暫陣雨",i:"🌧️"};
+  if([95,96,99].indexOf(c)>-1)return{t:"雷陣雨",i:"⛈️"};return{t:"多雲",i:"☁️"};
+}
+function setDay(d){dayOff=d;if(mode==="r6"&&d!==0)mode="c7";render();}
+function pickDate(val){
+  if(!val)return;
+  const now=new Date();now.setHours(0,0,0,0);
+  const [y,m,d]=val.split("-").map(Number),tgt=new Date(y,m-1,d);
+  const diff=Math.round((tgt-now)/86400000);
+  if(diff<0||diff>15){alert("預報僅支援今天起算 16 天內日期");return;}
+  dayOff=diff;mode="c7";render();
+}
+function setMode(m){mode=m;if(m==="r6")dayOff=0;render();}
+
+function render(){
+  const sK=swapped?"sc":"zl",eK=swapped?"zl":"sc";
+  document.getElementById("routeTitle").textContent=`${P[sK].n} → ${P[eK].n}`;
+  document.querySelectorAll("[data-d]").forEach(b=>b.classList.toggle("active",+b.dataset.d===dayOff));
+  document.querySelectorAll("[data-m]").forEach(b=>b.classList.toggle("active",b.dataset.m===mode));
+
+  const now=new Date(),tgt=new Date(now);tgt.setDate(now.getDate()+dayOff);
+  const pk=document.getElementById("datePicker");
+  pk.value=isoDate(tgt);pk.classList.toggle("active",dayOff>2);
+
+  const wds=["週日","週一","週二","週三","週四","週五","週六"],dWord=dayLabel(dayOff);
+  document.getElementById("dateMain").textContent=`${pad(tgt.getMonth()+1)}月${pad(tgt.getDate())}日 ${wds[tgt.getDay()]}（${dWord}）`;
+  document.getElementById("rTag").textContent=mode==="r6"?"現在起 6 時段":`${dWord}｜專屬 7 時段`;
+  document.getElementById("hTitle").textContent=mode==="r6"?"從現在起算未來 6 個時段":`${dWord}專屬 7 時段預報`;
+  document.getElementById("hHint").textContent=mode==="r6"?`首格「${P[sK].n}」，後續「${P[eK].n}」`:`06:00「${P[sK].n}」，其餘「${P[eK].n}」`;
+
+  const slots=mode==="r6"
+    ?Array.from({length:6},(_,k)=>{const th=now.getHours()+k,h=th%24;return{d:Math.floor(th/24),h,lbl:`${pad(h)}:00–${pad((h+1)%24)}:00`,k:k===0?sK:eK,st:k===0};})
+    :HOURS.map(h=>({d:dayOff,h,lbl:`${pad(h)}:00–${pad((h+1)%24)}:00`,k:h===6?sK:eK,st:h===6}));
+
+  const box=document.getElementById("cards");
+  box.classList.toggle("c6",mode==="r6");
+  if(!cache){
+    box.innerHTML=slots.map(s=>`<div class="card ${s.st?"dark":""}"><div><div class="c-top">${dayLabel(s.d)}<br>${s.lbl}</div><div class="c-loc">${P[s.k].n}</div><div class="c-icon">⏳</div><div style="font-size:.8rem">讀取中</div><div class="c-temp">--°C</div></div><div class="c-rain">💧 --%<div class="bar"><div></div></div></div></div>`).join("");
+    return;
+  }
+  const ts=[],as=[],rains=[];let maxR=0;
+  box.innerHTML=slots.map(s=>{
+    const src=cache[s.k].hourly,idx=s.d*24+s.h;
+    const t=Math.round(src.temperature_2m[idx]),a=Math.round(src.apparent_temperature[idx]),r=src.precipitation_probability[idx]||0,m=meta(src.weather_code[idx]);
+    ts.push(t);as.push(a);if(r>maxR)maxR=r;if(r>=40)rains.push(`${s.lbl} ${P[s.k].n}(${r}%)`);
+    const cur=s.d===0&&now.getHours()===s.h;
+    return `<div class="card ${r>=40?"rainy":""} ${s.st||cur?"dark":""}"><div><div class="c-top">${dayLabel(s.d)}<br>${s.lbl}</div><div class="c-loc">${P[s.k].n}</div><div class="c-icon">${m.i}</div><div style="font-size:.8rem;font-weight:700">${m.t}</div><div class="c-temp">${t}°C</div><div style="font-size:.72rem;color:#555">體感 ${a}°</div></div><div class="c-rain">💧 ${r}%<div class="bar"><div style="width:${r}%"></div></div></div></div>`;
+  }).join("");
+
+  const minT=Math.min(...ts),maxT=Math.max(...ts),minA=Math.min(...as),maxA=Math.max(...as);
+  const f=slots[0],fm=meta(cache[f.k].hourly.weather_code[f.d*24+f.h]);
+  document.getElementById("mIcon").textContent=fm.i;
+  document.getElementById("mCond").textContent=`${fm.t}（共 ${slots.length} 個時段）`;
+  document.getElementById("mTemp").textContent=minT===maxT?`${minT}°C`:`${minT}°–${maxT}°C`;
+  document.getElementById("mFeel").textContent=minA===maxA?`體感 ${minA}°C`:`體感 ${minA}°–${maxA}°C`;
+  document.getElementById("mRain").textContent=`${maxR}%`;
+  const pill=document.getElementById("uPill");
+  pill.textContent=maxR>=40?"☂️ 建議攜帶雨具":"☀️ 降雨機率偏低";
+  pill.className=maxR>=40?"pill":"pill light";
+
+  const s2=slots[1]||slots[0];
+  const t1=Math.round(cache[f.k].hourly.temperature_2m[f.d*24+f.h]),t2=Math.round(cache[s2.k].hourly.temperature_2m[s2.d*24+s2.h]);
+  document.getElementById("sHead").textContent=`${P[sK].n} → ${P[eK].n}｜區間 ${minT}–${maxT}°C，最高降雨 ${maxR}%`;
+  const list=[`起終銜接：${f.lbl} ${P[f.k].n} ${t1}°C → ${s2.lbl} ${P[s2.k].n} ${t2}°C`];
+  list.push(rains.length?`易雨時段：${rains.slice(0,3).join("、")}，建議帶傘`:"所選時段降雨機率皆低於 40%");
+  if(maxT-minT>=5)list.push(`跨時段溫差達 ${maxT-minT}°C，建議備薄外套`);
+  document.getElementById("sList").innerHTML=list.map(x=>`<li>${x}</li>`).join("");
+}
+
+function load(){
+  initPicker();render();
+  const base="https://api.open-meteo.com/v1/forecast?hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code&timezone=Asia%2FTaipei&forecast_days=16";
+  Promise.all(["zl","sc"].map(k=>fetch(`${base}&latitude=${P[k].lat}&longitude=${P[k].lon}`).then(r=>r.json())))
+    .then(([zl,sc])=>{cache={zl,sc};const n=new Date();document.getElementById("upd").textContent=`更新 ${pad(n.getHours())}:${pad(n.getMinutes())}`;render();})
+    .catch(e=>{document.getElementById("sHead").textContent="讀取失敗："+e.message;});
+}
+load();
+</script>
+</body>
+</html>
