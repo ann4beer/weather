@@ -6,51 +6,93 @@
 <title>中壢車站 ↔ 三重安芯路｜互動天氣看板</title>
 <style>
   *{box-sizing:border-box}
-  body{font-family:-apple-system,"Segoe UI","Noto Sans TC",sans-serif;background:#f5f5f5;color:#111;margin:0;padding:16px;display:flex;justify-content:center}
-  .board{width:100%;max-width:1020px;background:#fff;border:2px solid #222;border-radius:14px;padding:16px 18px}
-  .header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1.5px solid #222;padding-bottom:10px;margin-bottom:12px;gap:10px;flex-wrap:wrap}
+  body{font-family:-apple-system,"Segoe UI","Noto Sans TC",sans-serif;background:#eef1f5;color:#111;margin:0;padding:8px}
+  @media(min-width:860px){body{padding:16px}}
+
+  .board{width:100%;max-width:540px;margin:0 auto;background:#fff;border:1.5px solid #222;border-radius:12px;padding:12px}
+  @media(min-width:860px){.board{max-width:1120px;border-width:2px;border-radius:14px;padding:16px 20px}}
+
+  .header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1.5px solid #222;padding-bottom:10px;margin-bottom:12px;gap:8px;flex-wrap:wrap}
   .route-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .route-title{font-size:1.3rem;font-weight:800}
-  .swap-btn{font-size:.78rem;font-weight:800;padding:4px 10px;border-radius:99px;border:1.5px solid #222;background:#f2f2f2;cursor:pointer}
-  .toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
-  .grp{display:inline-flex;border:1.5px solid #222;border-radius:8px;overflow:hidden;align-items:center}
-  .btn{border:0;border-right:1px solid #222;background:#fff;font-size:.78rem;font-weight:700;padding:4px 10px;cursor:pointer;height:28px}
+  .route-title{font-size:1.15rem;font-weight:800}
+  @media(min-width:860px){.route-title{font-size:1.35rem}}
+
+  .swap-btn{font-size:.75rem;font-weight:800;padding:4px 10px;border-radius:99px;border:1.5px solid #222;background:#f2f2f2;cursor:pointer}
+  .swap-btn:active{background:#ddd}
+
+  .toolbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+  @media(min-width:860px){.toolbar{gap:8px}}
+
+  .grp{display:inline-flex;border:1.5px solid #222;border-radius:8px;overflow:hidden;align-items:center;background:#fff}
+  .btn{border:0;border-right:1px solid #222;background:#fff;font-size:.74rem;font-weight:700;padding:4px 8px;cursor:pointer;height:28px;white-space:nowrap}
+  @media(min-width:860px){.btn{font-size:.78rem;padding:4px 11px}}
   .btn:last-child{border-right:0}
   .btn.active{background:#222;color:#fff}
-  .date-pick{border:0;font-family:inherit;font-size:.76rem;font-weight:700;padding:0 6px;height:28px;background:#fff;color:#111;cursor:pointer;outline:none}
+
+  .date-pick{border:0;font-family:inherit;font-size:.72rem;font-weight:700;padding:0 5px;height:28px;background:#fff;color:#111;cursor:pointer;outline:none;max-width:118px}
+  @media(min-width:860px){.date-pick{font-size:.76rem;padding:0 6px;max-width:none}}
   .date-pick.active{background:#222;color:#fff;color-scheme:dark}
-  .date-box{text-align:right;white-space:nowrap}
-  .date-main{font-size:1.1rem;font-weight:800}
-  .date-sub{font-size:.76rem;color:#444;margin-top:2px}
-  .mid{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;margin-bottom:12px}
-  @media(max-width:680px){.mid{grid-template-columns:1fr}}
-  .box{border:1.5px solid #222;border-radius:12px;padding:12px 14px;position:relative}
-  .tag{position:absolute;top:10px;right:10px;background:#222;color:#fff;font-size:.72rem;font-weight:700;padding:3px 8px;border-radius:6px}
-  .main-w{display:flex;align-items:center;gap:14px;margin-top:4px}
-  .big-icon{font-size:3rem;line-height:1}
-  .big-temp{font-size:2.4rem;font-weight:800;line-height:1.1;margin:2px 0}
-  .main-btm{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid #ddd}
-  .pill{background:#222;color:#fff;font-size:.8rem;font-weight:700;padding:5px 12px;border-radius:99px}
+
+  .date-box{display:flex;justify-content:space-between;align-items:baseline;width:100%;padding-top:4px;border-top:1px dashed #ddd}
+  @media(min-width:860px){.date-box{display:block;width:auto;text-align:right;padding-top:0;border-top:0;white-space:nowrap}}
+  .date-main{font-size:.98rem;font-weight:800}
+  @media(min-width:860px){.date-main{font-size:1.12rem}}
+  .date-sub{font-size:.72rem;color:#555}
+  @media(min-width:860px){.date-sub{font-size:.76rem;margin-top:2px}}
+
+  /* 中段總覽：手機單欄、電腦左右雙欄 */
+  .mid{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:12px}
+  @media(min-width:860px){.mid{grid-template-columns:1.15fr 1fr;gap:14px}}
+
+  .box{border:1.5px solid #222;border-radius:12px;padding:11px 13px}
+  @media(min-width:860px){.box{padding:13px 16px}}
+
+  .box-top{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap}
+  .cond-txt{font-weight:800;font-size:.88rem}
+  @media(min-width:860px){.cond-txt{font-size:.96rem}}
+  .tag{background:#222;color:#fff;font-size:.7rem;font-weight:700;padding:3px 8px;border-radius:6px;white-space:nowrap}
+
+  .main-w{display:flex;align-items:center;gap:12px}
+  @media(min-width:860px){.main-w{gap:16px;margin-top:4px}}
+  .big-icon{font-size:2.6rem;line-height:1}
+  @media(min-width:860px){.big-icon{font-size:3.2rem}}
+  .big-temp{font-size:2rem;font-weight:800;line-height:1.1;margin:2px 0}
+  @media(min-width:860px){.big-temp{font-size:2.5rem}}
+
+  .main-btm{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid #ddd;gap:8px;flex-wrap:wrap}
+  .pill{background:#222;color:#fff;font-size:.76rem;font-weight:700;padding:4px 11px;border-radius:99px}
   .pill.light{background:#f0f0f0;color:#111;border:1.5px solid #222}
-  .sum-t{font-size:.9rem;font-weight:800;padding-bottom:6px;margin-bottom:8px;border-bottom:1px solid #ccc}
-  .sum-list{margin:6px 0 0;padding-left:16px;font-size:.82rem;line-height:1.55}
-  .h-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px}
-  .cards{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
-  .cards.c6{grid-template-columns:repeat(6,1fr)}
-  @media(max-width:860px){.cards,.cards.c6{grid-template-columns:repeat(3,1fr)}}
-  @media(max-width:460px){.cards,.cards.c6{grid-template-columns:repeat(2,1fr)}}
-  .card{border:1.5px solid #222;border-radius:10px;overflow:hidden;text-align:center;display:flex;flex-direction:column;justify-content:space-between}
+
+  .sum-t{font-size:.88rem;font-weight:800;padding-bottom:6px;margin-bottom:8px;border-bottom:1px solid #ccc}
+  .sum-list{margin:6px 0 0;padding-left:16px;font-size:.8rem;line-height:1.55}
+  @media(min-width:860px){.sum-list{font-size:.84rem}}
+
+  .h-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:4px}
+
+  /* 分時段卡片：手機 2 欄、平板 3~4 欄、電腦寬螢幕 7 欄（或 6 欄）一排展開 */
+  .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .cards.c6{grid-template-columns:repeat(2,1fr)}
+  @media(min-width:560px){
+    .cards,.cards.c6{grid-template-columns:repeat(3,1fr)}
+  }
+  @media(min-width:860px){
+    .cards{grid-template-columns:repeat(7,1fr);gap:9px}
+    .cards.c6{grid-template-columns:repeat(6,1fr);gap:10px}
+  }
+
+  .card{border:1.5px solid #222;border-radius:10px;overflow:hidden;text-align:center;display:flex;flex-direction:column;justify-content:space-between;background:#fff}
   .card.rainy{background:#f2f2f2;border-style:dashed;border-width:2px}
-  .c-top{background:#e8e8e8;padding:5px 4px;font-size:.74rem;font-weight:800;border-bottom:1px solid #bbb;line-height:1.25}
+  .c-top{background:#e8e8e8;padding:5px 4px;font-size:.72rem;font-weight:800;border-bottom:1px solid #bbb;line-height:1.25}
   .card.dark .c-top{background:#222;color:#fff;border-bottom-color:#222}
   .c-loc{font-size:.74rem;font-weight:800;padding:5px 4px 2px}
-  .c-icon{font-size:1.8rem;margin:3px 0}
-  .c-temp{font-size:1.2rem;font-weight:800;margin:2px 0}
-  .c-rain{padding:5px 8px 8px;font-size:.78rem;font-weight:800}
+  .c-icon{font-size:1.75rem;margin:3px 0}
+  .c-temp{font-size:1.18rem;font-weight:800;margin:2px 0}
+  .c-rain{padding:5px 8px 8px;font-size:.76rem;font-weight:800}
   .bar{height:5px;background:#e0e0e0;border-radius:99px;overflow:hidden;margin-top:4px}
   .bar div{height:100%;background:#222}
-  .footer{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:8px;border-top:1px solid #ddd;font-size:.74rem;color:#444}
-  .ref{background:#fff;border:1.5px solid #222;border-radius:6px;padding:3px 10px;font-weight:700;cursor:pointer}
+
+  .footer{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:8px;border-top:1px solid #ddd;font-size:.72rem;color:#555;gap:8px;flex-wrap:wrap}
+  .ref{background:#fff;border:1.5px solid #222;border-radius:6px;padding:4px 10px;font-weight:700;cursor:pointer;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -79,38 +121,45 @@
       <div class="date-sub" id="upd">連線中...</div>
     </div>
   </div>
+
   <div class="mid">
     <div class="box">
-      <span class="tag" id="rTag">預報總覽</span>
+      <div class="box-top">
+        <span class="cond-txt" id="mCond">載入中...</span>
+        <span class="tag" id="rTag">預報總覽</span>
+      </div>
       <div class="main-w">
         <div class="big-icon" id="mIcon">⛅</div>
         <div>
-          <div style="font-weight:700;font-size:.95rem" id="mCond">載入中...</div>
           <div class="big-temp" id="mTemp">--°–--°C</div>
           <div style="font-size:.8rem;color:#333" id="mFeel">體感 --°–--°C</div>
         </div>
       </div>
       <div class="main-btm">
-        <div><span style="font-size:.75rem;color:#444">最高降雨 </span><strong style="font-size:1.2rem" id="mRain">--%</strong></div>
+        <div><span style="font-size:.75rem;color:#444">最高降雨 </span><strong style="font-size:1.15rem" id="mRain">--%</strong></div>
         <div class="pill light" id="uPill">等待資料</div>
       </div>
     </div>
+
     <div class="box">
       <div class="sum-t">重點摘要與提醒</div>
-      <div style="font-size:.86rem;font-weight:700" id="sHead">正在取得 Open-Meteo 預報...</div>
+      <div style="font-size:.84rem;font-weight:700" id="sHead">正在取得 Open-Meteo 預報...</div>
       <ul class="sum-list" id="sList"></ul>
     </div>
   </div>
+
   <div class="h-head">
-    <strong style="font-size:.95rem" id="hTitle">分時段預報</strong>
-    <span style="font-size:.76rem;color:#444" id="hHint"></span>
+    <strong style="font-size:.92rem" id="hTitle">分時段預報</strong>
+    <span style="font-size:.74rem;color:#444" id="hHint"></span>
   </div>
   <div class="cards" id="cards"></div>
+
   <div class="footer">
     <span>資料來源：Open-Meteo（支援未來 16 天預報｜中壢車站・三重安芯路）</span>
     <button class="ref" onclick="load()">立即更新</button>
   </div>
 </div>
+
 <script>
 const P={zl:{n:"中壢車站",lat:24.9537,lon:121.2259},sc:{n:"三重安芯路",lat:25.0450,lon:121.4780}};
 const HOURS=[6,7,12,17,18,19,20];
